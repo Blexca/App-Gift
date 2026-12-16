@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>¿Qué hacemos hoy?</title>
+</head>
+<script src="app.js" defer></script>
+<body>
+    <section id="vista-hoy">
+        <h2>Hoy</h2>
+    </section>
+    <section id="vista-pendiente">
+        <h2>Pendiente</h2>  
+    </section>
+    <section id="vista-bitacora">
+        <h2>Bitacora</h2>
+    </section>
+    <nav class="fixed bottom-0 w-full flex">
+        <button data-vista="hoy">Hoy</button>
+        <button data-vista="pendiente">Pendiente</button>
+        <button data-vista="bitacora">Bitacora</button>
+    </nav>
+</body>
+</html>
