@@ -31,10 +31,28 @@ botones.forEach((boton) => { //Aqui utilizo un forEach para recorrer todos los b
 
 mostrarVista("hoy"); //Aqui llamo a la funcion mostrarVista con el parametro "hoy" para que se muestre la vista de hoy al cargar la pagina
 
-function planesFiltrados(){
-    if (categoriaActiva === "todos"){
-        return planes;
-    }
-    return planes.filter((plan) => plan.categoria === categoriaActiva);
-}; 
+function planesFiltrados() {
+  if (categoriaActiva === "todos") {
+    return planes;
+  }
+  return planes.filter((plan) => plan.categoria === categoriaActiva);
+}
 
+const chips = document.querySelectorAll("#filtros button");
+
+chips.forEach((chip) => {
+  chip.addEventListener("click", () => {
+    categoriaActiva = chip.dataset.categoria;
+    planActual = null;
+
+    chips.forEach((otro) => {
+      otro.classList.remove("bg-black", "text-white");
+      otro.classList.add("bg-gray-200");
+    });
+    chip.classList.remove("bg-gray-200");
+    chip.classList.add("bg-black", "text-white");
+
+    document.getElementById("tarjeta").classList.add("hidden");
+    document.getElementById("sin-planes").classList.add("hidden");
+  });
+});
