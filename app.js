@@ -1,3 +1,20 @@
+const planes = [
+    {titulo:"Cocinar Camarones apanados", categoria:"Casa"},
+    {titulo:"Cocinar Encebollado", categoria:"Casa"},
+    {titulo:"Cocinar Pasta desde cero", categoria:"Casa"},
+    {titulo:"Comer en el portal", categoria:"Comida"},
+    {titulo:"Comer Encebollado", categoria:"Comida"},
+    {titulo:"Comer Chaulafan", categoria:"Comida"},
+    {titulo:"Ir a una piscina", categoria:"Salida"},
+    {titulo:"Ir a ver una pelicula", categoria:"Salida"},
+    {titulo:"Ir a comprar ropa", categoria:"Salida"},
+    {titulo:"Spa en casa", categoria:"Sorpresa"},
+    {titulo:"Día de manualidades", categoria:"Sorpresa"},
+    {titulo:"Día de peliculas", categoria:"Sorpresa"},
+];
+let categoriaActiva = "todos";
+let planActual = null;
+
 function mostrarVista(nombre) { 
     const secciones = document.querySelectorAll("section"); //Aqui utilizo un QuerySelectorAll para seleccionar todas las secciones de la pagina y guardarlas en una variable llamada secciones
     secciones.forEach ((seccion) => { //Aqui utilizo un forEach para recorrer todas las secciones y ocultarlas
