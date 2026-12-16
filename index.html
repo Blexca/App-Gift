@@ -9,13 +9,29 @@
 <script src="app.js" defer></script>
 <body>
     <section id="vista-hoy">
-        <h2>Hoy</h2>
+        <h2 class="text-2xl font-bold">Hoy</h2>
+        <div id="filtros" class="flex gap-2 my-4" >
+            <button data-categoria="todos" class="px-3 py-1 rounded-full bg-black text-white">Todos</button>
+            <button data-categoria="comida" class="px-3 py-1 rounded-full bg-gray-200">Comida</button>
+            <button data-categoria="casa" class="px-3 py-1 rounded-full bg-gray-200">Casa</button>
+            <button data-categoria="salida" class="px-3 py-1 rounded-full bg-gray-200">Salida</button>
+            <button data-categoria="sorpresa" class="px-3 py-1 rounded-full bg-gray-200">Sorpresa</button> 
+        </div>
+        <button id="btn-sorteo" class="w-full py-3 rounded-xl bg-black text-white">
+            ¿Qué hacemos hoy?
+        </button>
+        <article id="tarjeta" class="hidden mt-4 p-4 rounded-xl border">
+            <p id="tarjeta-categoria" class="text-sm text-gray-500"></p>
+            <h3 id="tarjeta-titulo" class="text-xl font-bold"></h3>
+             <button id="btn-otro" class="mt-3 underline">Elegir otro</button>
+        </article>
+        <p id="sin-planes" class="hidden mt-4">No hay planes disponibles</p>
     </section>
     <section id="vista-pendiente">
-        <h2>Pendiente</h2>  
+        <h2 class="text-2xl font-bold">Pendiente</h2>  
     </section>
     <section id="vista-bitacora">
-        <h2>Bitacora</h2>
+        <h2 class="text-2xl font-bold">Bitacora</h2>
     </section>
     <nav class="fixed bottom-0 w-full flex">
         <button data-vista="hoy">Hoy</button>
