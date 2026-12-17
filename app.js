@@ -1,16 +1,12 @@
 const planes = [
-    {titulo:"Cocinar Camarones apanados", categoria:"casa"},
-    {titulo:"Cocinar Encebollado", categoria:"casa"},
-    {titulo:"Cocinar Pasta desde cero", categoria:"casa"},
-    {titulo:"Comer en el portal", categoria:"comida"},
-    {titulo:"Comer Encebollado", categoria:"comida"},
-    {titulo:"Comer Chaulafan", categoria:"comida"},
-    {titulo:"Ir a una piscina", categoria:"salida"},
-    {titulo:"Ir a ver una pelicula", categoria:"salida"},
-    {titulo:"Ir a comprar ropa", categoria:"salida"},
-    {titulo:"Spa en casa", categoria:"sorpresa"},
-    {titulo:"Día de manualidades", categoria:"sorpresa"},
-    {titulo:"Día de peliculas", categoria:"sorpresa"},
+    {titulo:"Cocinar Camarones apanados", categoria:"en_casa", costo:"$$", completado:false},
+    {titulo:"Cocinar Encebollado", categoria:"en_casa", costo:"$", completado:false},
+    {titulo:"Cocinar Pasta desde cero", categoria:"en_casa", costo:"$", completado:false},
+    {titulo:"Comer en el portal", categoria:"comida", costo:"$", completado:true},
+    {titulo:"Comer Encebollado", categoria:"comida", costo:"$", completado:false},
+    {titulo:"Comer Chaulafan", categoria:"comida", costo:"$$", completado:false},
+    {titulo:"Ir a una piscina", categoria:"salida", costo:"$$", completado:false},
+    {titulo:"Spa en casa", categoria:"sorpresa", costo:"$", completado:false},
 ];
 let categoriaActiva = "todos";
 let planActual = null;
@@ -32,10 +28,10 @@ botones.forEach((boton) => { //Aqui utilizo un forEach para recorrer todos los b
 mostrarVista("hoy"); //Aqui llamo a la funcion mostrarVista con el parametro "hoy" para que se muestre la vista de hoy al cargar la pagina
 
 function planesFiltrados() {
-  if (categoriaActiva === "todos") {
-    return planes;
-  }
-  return planes.filter((plan) => plan.categoria === categoriaActiva);
+  return planes.filter((plan) =>
+    !plan.completado &&
+    (categoriaActiva === "todos" || plan.categoria === categoriaActiva)
+  );
 }
 
 const chips = document.querySelectorAll("#filtros button");
@@ -58,7 +54,7 @@ chips.forEach((chip) => {
 });
 const nombresCategoria = {
     comida: "Comida",
-    casa: "Casa",
+    en_casa: "Casa",
     salida: "Salida",
     sorpresa: "Sorpresa",
 };
