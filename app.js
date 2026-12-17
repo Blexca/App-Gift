@@ -56,3 +56,27 @@ chips.forEach((chip) => {
     document.getElementById("sin-planes").classList.add("hidden");
   });
 });
+const nombresCategoria = {
+    comida: "Comida",
+    casa: "Casa",
+    salida: "Salida",
+    sorpresa: "Sorpresa",
+};
+function sortear(){
+    const lista = planesFiltrados();
+    const tarjeta = document.getElementById("tarjeta");
+    const aviso = document.getElementById("sin-planes");
+    if (lista.length === 0){
+        tarjeta.classList.add("hidden");   
+        aviso.classList.remove("hidden");
+        return;
+    };
+    aviso.classList.add("hidden");
+    const indice = Math.floor(Math.random() * lista.length);
+    planActual = lista[indice];
+    document.getElementById("tarjeta-categoria").textContent = nombresCategoria[planActual.categoria];
+    document.getElementById("tarjeta-titulo").textContent = planActual.titulo;
+    tarjeta.classList.remove("hidden");
+}
+document.getElementById("btn-sorteo").addEventListener("click", sortear);
+
