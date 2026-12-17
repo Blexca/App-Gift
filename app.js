@@ -77,6 +77,7 @@ function sortear(){
     document.getElementById("tarjeta-categoria").textContent = nombresCategoria[planActual.categoria];
     document.getElementById("tarjeta-titulo").textContent = planActual.titulo;
     tarjeta.classList.remove("hidden");
+    animarTarjeta();
 }
 document.getElementById("btn-sorteo").addEventListener("click", sortear);
 function elegirOtro(){
@@ -85,11 +86,16 @@ function elegirOtro(){
         sortear();
         return;
     }
-    const indice = Math.floor(Math.random() * lista.legth);
+    const indice = Math.floor(Math.random() * lista.length);
     planActual = lista[indice];
-    document.getElementById("tarjeta-categoria").textContent = nombreCategoria[planActual.categoria];
+    document.getElementById("tarjeta-categoria").textContent = nombresCategoria[planActual.categoria];
     document.getElementById("tarjeta-titulo").textContent = planActual.titulo;
     animarTarjeta();
 }
 document.getElementById("btn-otro").addEventListener("click", elegirOtro);
-
+function animarTarjeta(){
+    const tarjeta = document.getElementById("tarjeta");
+    tarjeta.classList.remove("aparecer");
+    void tarjeta.offsetWidth;
+    tarjeta.classList.add("aparecer");
+}
