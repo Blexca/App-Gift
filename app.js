@@ -79,4 +79,17 @@ function sortear(){
     tarjeta.classList.remove("hidden");
 }
 document.getElementById("btn-sorteo").addEventListener("click", sortear);
+function elegirOtro(){
+    const lista = planesFiltrados().filter((plan) => plan !== planActual);
+    if(lista.length === 0 ){
+        sortear();
+        return;
+    }
+    const indice = Math.floor(Math.random() * lista.legth);
+    planActual = lista[indice];
+    document.getElementById("tarjeta-categoria").textContent = nombreCategoria[planActual.categoria];
+    document.getElementById("tarjeta-titulo").textContent = planActual.titulo;
+    animarTarjeta();
+}
+document.getElementById("btn-otro").addEventListener("click", elegirOtro);
 
