@@ -37,6 +37,22 @@ function planesFiltrados() {
     (categoriaActiva === "todos" || plan.categoria === categoriaActiva)
   );
 }
+function renderPendientes(){
+    const contenedor = document.getElementById("lista-pendientes");
+    const pendientes = planes.filter((plan) => plan.completado === false);
+    contenedor.replaceChildren();
+    pendientes.forEach((plan) => {
+        const tarjeta = document.createElement("article");
+        tarjeta.dataset.id = plan.id;
+        const titulo = document.createElement("h3");
+        titulo.textContent = plan.titulo;
+        const detalle = document.createElement("p");
+        detalle.textContent = 
+            `${nombresCategoria[plan.categoria]} · Costo: ${plan.costo}`;
+        tarjeta.append(titulo, detalle);
+        contenedor.append(tarjeta);   
+    });
+}
 const chips = document.querySelectorAll("#filtros button");
 chips.forEach((chip) => {
   chip.addEventListener("click", () => {
@@ -97,3 +113,4 @@ function animarTarjeta(){
     void tarjeta.offsetWidth;
     tarjeta.classList.add("aparecer");
 }
+renderPendientes();
