@@ -4,10 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="app.js" defer></script>
     <link rel="stylesheet" href="estilos.css">
     <title>¿Qué hacemos hoy?</title>
 </head>
-<script src="app.js" defer></script>
 <body>
     <section id="vista-hoy">
         <h2 class="text-2xl font-bold">Hoy</h2>
@@ -31,6 +31,33 @@
     <section id="vista-pendiente">
         <h2 class="text-2xl font-bold">Pendiente</h2>  
         <div id="lista-pendientes"></div>
+        <button id="btn-abrir-formulario" type="button" class="fixed bottom-20 right-4 rounded-full bg-black p-4 text-2xl text-white shadow-lg" aria-label="Agregar plan">+</button>
+        <div id="modal-plan" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="titulo-modal">
+            <form id="formulario-plan" class="mx-auto mt-16 max-w-md rounded-xl bg-white p-6">
+                <h3 id="titulo-modal" class="mb-4 text-xl font-bold">Nuevo plan</h3>    
+                <label for="titulo-plan">Titulo</label> 
+                <input id="titulo-plan" name="titulo" type="text" required>
+                <label for="categoria-plan">Categoría</label>
+                <select id="categoria-plan" name="categoria" required>
+                    <option value="" selected disabled>Elige una categoría</option>
+                    <option value="comida">Comida</option>
+                    <option value="en_casa">En casa</option>
+                    <option value="salida">Salida</option>
+                    <option value="sorpresa">Sorpresa</option>
+                </select>
+                <label for="costo-plan">Costo</label>
+                <select id="costo-plan" name="costo" required>
+                    <option value="" selected disabled>Elige un costo</option>
+                    <option value="$">$</option>
+                    <option value="$$">$$</option>
+                    <option value="$$$">$$$</option>
+                </select>
+                <div class="mt-4 flex gap-3">
+                    <button id="btn-cerrar-modal" type="button">Cancelar</button>
+                    <button type="submit">Guardar plan</button>
+                </div>
+            </form>
+        </div>
     </section>
     <section id="vista-bitacora">
         <h2 class="text-2xl font-bold">Bitacora</h2>
