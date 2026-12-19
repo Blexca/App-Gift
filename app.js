@@ -1,12 +1,18 @@
 const planes = [
-    {titulo:"Cocinar Camarones apanados", categoria:"en_casa", costo:"$$", completado:false},
-    {titulo:"Cocinar Encebollado", categoria:"en_casa", costo:"$", completado:false},
-    {titulo:"Cocinar Pasta desde cero", categoria:"en_casa", costo:"$", completado:false},
-    {titulo:"Comer en el portal", categoria:"comida", costo:"$", completado:true},
-    {titulo:"Comer Encebollado", categoria:"comida", costo:"$", completado:false},
-    {titulo:"Comer Chaulafan", categoria:"comida", costo:"$$", completado:false},
-    {titulo:"Ir a una piscina", categoria:"salida", costo:"$$", completado:false},
-    {titulo:"Spa en casa", categoria:"sorpresa", costo:"$", completado:false},
+    {id: crypto.randomUUID(), titulo:"Cocinar Camarones apanados", categoria:"en_casa", costo:"$$", completado:false},
+    {id: crypto.randomUUID(), titulo:"Cocinar Encebollado", categoria:"en_casa", costo:"$", completado:false},
+    {id: crypto.randomUUID(), titulo:"Cocinar Pasta desde cero", categoria:"en_casa", costo:"$", completado:false},
+    {id: crypto.randomUUID(), titulo:"Comer en el portal", categoria:"comida", costo:"$", completado:true},
+    {id: crypto.randomUUID(), titulo:"Comer Encebollado", categoria:"comida", costo:"$", completado:false},
+    {id: crypto.randomUUID(), titulo:"Comer Chaulafan", categoria:"comida", costo:"$$", completado:false},
+    {id: crypto.randomUUID(), titulo:"Ir a una piscina", categoria:"salida", costo:"$$", completado:false},
+    {id: crypto.randomUUID(), titulo:"Spa en casa", categoria:"sorpresa", costo:"$", completado:false},
+    {id: crypto.randomUUID(), titulo:"Cocinar Patacones con queso y café", categoria:"en_casa", costo:"$", completado:false},
+    {id: crypto.randomUUID(), titulo:"Comer Bolón de chicharrón", categoria:"comida", costo:"$", completado:false},
+    {id: crypto.randomUUID(), titulo:"Comer Hornado en el mercado", categoria:"comida", costo:"$$", completado:false},
+    {id: crypto.randomUUID(), titulo:"Caminar por el Parque Metropolitano", categoria:"salida", costo:"$", completado:false},
+    {id: crypto.randomUUID(), titulo:"Ir al cine y pedir canguil", categoria:"salida", costo:"$$", completado:false},
+    {id: crypto.randomUUID(), titulo:"Noche de películas con snacks", categoria:"sorpresa", costo:"$", completado:false},
 ];
 let categoriaActiva = "todos";
 let planActual = null;
@@ -24,18 +30,14 @@ botones.forEach((boton) => { //Aqui utilizo un forEach para recorrer todos los b
         mostrarVista(boton.dataset.vista);  //Aqui utilizo un dataset para obtener el valor del atributo data-vista del boton que se hizo click y pasarlo como parametro a la funcion mostrarVista
     });
 });
-
 mostrarVista("hoy"); //Aqui llamo a la funcion mostrarVista con el parametro "hoy" para que se muestre la vista de hoy al cargar la pagina
-
 function planesFiltrados() {
   return planes.filter((plan) =>
     !plan.completado &&
     (categoriaActiva === "todos" || plan.categoria === categoriaActiva)
   );
 }
-
 const chips = document.querySelectorAll("#filtros button");
-
 chips.forEach((chip) => {
   chip.addEventListener("click", () => {
     categoriaActiva = chip.dataset.categoria;
