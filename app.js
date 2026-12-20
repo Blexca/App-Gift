@@ -129,5 +129,15 @@ formularioPlan.addEventListener("submit", (evento) => {
     const datosFormulario = Object.fromEntries(
         new FormData(formularioPlan)
     );
-    console.log(datosFormulario);   
+    const nuevoPlan = {
+        id: crypto.randomUUID,
+        titulo: datosFormulario.titulo,
+        categoria: datosFormulario.categoria,
+        costo: datosFormulario.costo,
+        completado: false
+    };
+    planes.push(nuevoPlan);
+    renderPedientes();
+    formularioPlan.reset();
+    modalPlan.classList.add("hidden");
 })
