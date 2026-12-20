@@ -114,3 +114,20 @@ function animarTarjeta(){
     tarjeta.classList.add("aparecer");
 }
 renderPendientes();
+const modalPlan = document.getElementById("modal-plan");
+const botonAbrirFormulario = document.getElementById("btn-abrir-formulario");
+const botonCerrarModal = document.getElementById("btn-cerrar-modal");
+botonAbrirFormulario.addEventListener("click", () => {
+    modalPlan.classList.remove("hidden");
+});
+botonCerrarModal.addEventListener("click", () => {
+    modalPlan.classList.add("hidden");
+});
+const formularioPlan  = document.getElementById("formulario-plan");
+formularioPlan.addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    const datosFormulario = Object.fromEntries(
+        new FormData(formularioPlan)
+    );
+    console.log(datosFormulario);   
+})
