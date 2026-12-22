@@ -62,7 +62,28 @@ function renderPendientes(){
             document.getElementById("titulo-modal").textContent = "Editar plan";
             document.getElementById("modal-plan").classList.remove("hidden");
         });
-        tarjeta.append(titulo, detalle, botonEditar);
+        const botonEliminar = document.createElement("button");
+        botonEliminar.type = "button";
+        botonEliminar.textContent = "Eliminar";
+        botonEliminar.dataset.accion = "eliminar";
+        botonEliminar.addEventListener("click", () => {
+            const confirmar = window.confirm(`Eliminar " ${plan.titulo}"?`);
+            if (!confirmar) {
+                return;
+            }
+            const indicePlan = planes.findIndex(
+                (planEnArreglo) => planEnArreglo.id === plan.id
+            );
+            if (indicePlan === -1) {
+                throw new Error("No se encuentra el plan que se quiere eliminar");
+            };
+            planes.splice(indicePlan, 1);
+            if (planActual !== null && planActual.id === plan.id) {
+                planActual = null;
+            };
+            renderPendientes();
+        });
+        tarjeta.append(titulo, detalle, botonEditar, botonEliminar);
         contenedor.append(tarjeta);   
     });
 }
@@ -127,27 +148,45 @@ function animarTarjeta(){
 renderPendientes();
 const modalPlan = document.getElementById("modal-plan");
 const botonAbrirFormulario = document.getElementById("btn-abrir-formulario");
+const formularioPlan  = document.getElementById("formulario-plan");
 const botonCerrarModal = document.getElementById("btn-cerrar-modal");
 botonAbrirFormulario.addEventListener("click", () => {
+    planEditandoId = null;
+    formularioPlan.reset();
+    document.getElementById("titulo-modal").textContent = "Nuevo plan";
     modalPlan.classList.remove("hidden");
 });
 botonCerrarModal.addEventListener("click", () => {
+    planEditandoId = null;
+    formularioPlan.reset();
+    document.getElementById("titulo-modal").textContent = "Nuevo plan";
     modalPlan.classList.add("hidden");
 });
-const formularioPlan  = document.getElementById("formulario-plan");
 formularioPlan.addEventListener("submit", (evento) => {
     evento.preventDefault();
     const datosFormulario = Object.fromEntries(
         new FormData(formularioPlan)
     );
-    const nuevoPlan = {
-        id: crypto.randomUUID(),
-        titulo: datosFormulario.titulo,
-        categoria: datosFormulario.categoria,
-        costo: datosFormulario.costo,
-        completado: false
-    };
-    planes.push(nuevoPlan);
+    if (planEditandoId !== null) {
+        const planAEditar = planes.find((plan) => plan.id === planEditandoId)
+        if (!planAEditar){
+            throw new Error("No se encuentra el plan que se quiere editar");
+        }
+        planAEditar.titulo = datosFormulario.titulo;
+        planAEditar.categoria = datosFormulario.categoria;
+        planAEditar.costo = datosFormulario.costo;
+    } 
+    else {
+        const nuevoPlan = {
+            id: crypto.randomUUID(),
+            titulo: datosFormulario.titulo,
+            categoria: datosFormulario.categoria,
+            costo: datosFormulario.costo,
+            completado: false,
+        };
+        planes.push(nuevoPlan)
+    }
+    planEditandoId = null;
     renderPendientes();
     formularioPlan.reset();
     modalPlan.classList.add("hidden");
