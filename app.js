@@ -16,6 +16,7 @@ const planes = [
 ];
 let categoriaActiva = "todos";
 let planActual = null;
+let planEditandoId = null;
 function mostrarVista(nombre) { 
     const secciones = document.querySelectorAll("section"); //Aqui utilizo un QuerySelectorAll para seleccionar todas las secciones de la pagina y guardarlas en una variable llamada secciones
     secciones.forEach ((seccion) => { //Aqui utilizo un forEach para recorrer todas las secciones y ocultarlas
@@ -49,7 +50,19 @@ function renderPendientes(){
         const detalle = document.createElement("p");
         detalle.textContent = 
             `${nombresCategoria[plan.categoria]} · Costo: ${plan.costo}`;
-        tarjeta.append(titulo, detalle);
+        const botonEditar = document.createElement("button")
+        botonEditar.type = "button";
+        botonEditar.textContent = "Editar";
+        botonEditar.dataset.accion = "editar";
+        botonEditar.addEventListener("click", () => {
+            planEditandoId = plan.id;
+            document.getElementById("titulo-plan").value = plan.titulo;
+            document.getElementById("categoria-plan").value = plan.categoria;
+            document.getElementById("costo-plan").value = plan.costo;
+            document.getElementById("titulo-modal").textContent = "Editar plan";
+            document.getElementById("modal-plan").classList.remove("hidden");
+        });
+        tarjeta.append(titulo, detalle, botonEditar);
         contenedor.append(tarjeta);   
     });
 }
@@ -58,14 +71,12 @@ chips.forEach((chip) => {
   chip.addEventListener("click", () => {
     categoriaActiva = chip.dataset.categoria;
     planActual = null;
-
     chips.forEach((otro) => {
       otro.classList.remove("bg-black", "text-white");
       otro.classList.add("bg-gray-200");
     });
     chip.classList.remove("bg-gray-200");
     chip.classList.add("bg-black", "text-white");
-
     document.getElementById("tarjeta").classList.add("hidden");
     document.getElementById("sin-planes").classList.add("hidden");
   });
@@ -130,14 +141,14 @@ formularioPlan.addEventListener("submit", (evento) => {
         new FormData(formularioPlan)
     );
     const nuevoPlan = {
-        id: crypto.randomUUID,
+        id: crypto.randomUUID(),
         titulo: datosFormulario.titulo,
         categoria: datosFormulario.categoria,
         costo: datosFormulario.costo,
         completado: false
     };
     planes.push(nuevoPlan);
-    renderPedientes();
+    renderPendientes();
     formularioPlan.reset();
     modalPlan.classList.add("hidden");
 })
