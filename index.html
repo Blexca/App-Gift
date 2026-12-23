@@ -2,12 +2,19 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#1b1733">
+    <!-- Iconos opcionales que los navegadores usan en pestañas y accesos de iPhone. -->
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <!-- Librerías de interfaz e imagen. Supabase y los scripts propios usan defer para conservar el orden de carga. -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.2/dist/browser-image-compression.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
     <script src="supabase.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
     <script src="app.js" defer></script>
+    <!-- Nunito es la tipografía de la interfaz; estilos.css contiene el tema y el diseño responsive. -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -15,6 +22,7 @@
     <title>¿Qué hacemos hoy?</title>
 </head>
 <body>
+    <!-- Esta pantalla permanece visible hasta que Supabase confirme una sesión válida. -->
     <section id="vista-auth" class="auth-panel" aria-labelledby="titulo-auth">
         <h1 id="titulo-auth">¿Qué hacemos hoy?</h1>
         <p>Inicia sesión para ver los planes compartidos.</p>
@@ -27,11 +35,14 @@
             <button type="submit" class="boton-principal">Iniciar sesión</button>
         </form>
     </section>
+    <!-- La aplicación completa se oculta durante el acceso y aparece después de autenticar. -->
     <main id="app-shell" class="hidden">
+        <!-- Identidad de la sesión actual y acción para cerrar sesión. -->
         <header class="app-header">
             <p id="usuario-actual"></p>
             <button id="btn-cerrar-sesion" type="button">Cerrar sesión</button>
         </header>
+    <!-- Vista de sorteo: los chips filtran planes y el botón muestra uno al azar. -->
     <section id="vista-hoy" class="app-vista">
         <h2 class="text-2xl font-bold">Hoy</h2>
         <div id="filtros" class="flex gap-2 my-4" >
@@ -51,6 +62,7 @@
         </article>
         <p id="sin-planes" class="hidden mt-4">No hay planes disponibles</p>
     </section>
+    <!-- Lista pendiente con filtro por categoría y formulario CRUD de planes. -->
     <section id="vista-pendiente" class="hidden app-vista">
         <h2 class="text-2xl font-bold">Pendientes</h2>
         <label for="filtro-pendientes">Filtrar pendientes:</label>
@@ -63,6 +75,7 @@
         </select>  
         <div id="lista-pendientes" class="lista-tarjetas"></div>
         <button id="btn-abrir-formulario" type="button" class="fixed bottom-20 right-4 rounded-full bg-black p-4 text-2xl text-white shadow-lg" aria-label="Agregar plan">+</button>
+        <!-- Se reutiliza para crear y editar; JavaScript determina la operación por el id activo. -->
         <div id="modal-plan" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="titulo-modal">
             <form id="formulario-plan" class="mx-auto mt-16 max-w-md rounded-xl bg-white p-6">
                 <h3 id="titulo-modal" class="mb-4 text-xl font-bold">Nuevo plan</h3>    
@@ -82,6 +95,7 @@
                 </div>
             </form>
         </div>
+        <!-- Al completar un plan se recoge fecha, nota y foto antes de guardar el recuerdo. -->
         <div id="modal-completar" class="hidden modal-capa" role="dialog" aria-modal="true" aria-labelledby="titulo-completar">
             <form id="formulario-completar" class="modal-contenido">
                 <h3 id="titulo-completar">Completar plan</h3>
@@ -98,9 +112,11 @@
             </form>
         </div>
     </section>
+    <!-- Recuerdos recuperados de Supabase; cada tarjeta puede mostrar foto, fecha y nota. -->
     <section id="vista-bitacora" class="hidden app-vista">
         <h2 class="text-2xl font-bold">Bitácora</h2>
         <div id="lista-bitacora" class="lista-tarjetas"></div>
+        <!-- Permite cambiar la fecha, la nota o reemplazar la foto de un recuerdo existente. -->
         <div id="modal-recuerdo" class="hidden modal-capa" role="dialog" aria-modal="true" aria-labelledby="titulo-recuerdo">
             <form id="formulario-recuerdo" class="modal-contenido">
                 <h3 id="titulo-recuerdo">Editar recuerdo</h3>
@@ -116,11 +132,13 @@
                 </div>
             </form>
         </div>
+        <!-- Visor de imagen a pantalla grande; se cierra con el botón o al pulsar el fondo. -->
         <div id="modal-foto" class="hidden modal-capa visor-foto" role="dialog" aria-modal="true" aria-label="Foto ampliada">
             <button id="btn-cerrar-foto" type="button" class="cerrar-foto" aria-label="Cerrar foto">×</button>
             <img id="foto-ampliada" alt="">
         </div>
     </section>
+    <!-- Los valores data-vista coinciden con los ids de las secciones que mostrarVista controla. -->
     <nav class="fixed bottom-0 w-full flex" aria-label="Navegación principal">
         <button data-vista="hoy">Hoy</button>
         <button data-vista="pendiente">Pendientes</button>

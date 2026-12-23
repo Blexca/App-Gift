@@ -1,16 +1,22 @@
 :root {
-  color-scheme: light;
-  --fondo: #f7f3ff;
-  --superficie: #fff;
-  --superficie-suave: #f0e9ff;
-  --lavanda: #e6d9ff;
-  --violeta: #7651b5;
-  --violeta-profundo: #57388e;
-  --violeta-claro: #c9b2f3;
-  --tinta: #302544;
-  --tinta-suave: #766b87;
-  --borde: #e3d8f2;
-  --sombra: 0 12px 32px rgb(75 48 122 / 9%);
+  color-scheme: dark;
+  /* Cielo: de noche (arriba) a atardecer (horizonte) */
+  --cielo-noche: #1b1733;
+  --cielo-medio: #2e2450;
+  --cielo-atardecer: #4e3a6e;
+  /* Superficies */
+  --superficie: #2f2750;
+  --superficie-suave: #3b3162;
+  --borde: #4d4177;
+  /* Violetas */
+  --violeta: #6f589e;
+  --violeta-profundo: #5c4787;
+  --violeta-claro: #b7a1e3;
+  /* Texto */
+  --titulo: #d5c6f5;
+  --tinta: #ece6fa;
+  --tinta-suave: #bdb2d8;
+  --sombra: 0 12px 32px rgb(10 7 24 / 35%);
 }
 
 @keyframes aparecer {
@@ -41,9 +47,8 @@ body {
   margin: 0;
   padding: 2rem 1rem 7rem;
   color: var(--tinta);
-  background:
-    radial-gradient(ellipse at 12% 0%, rgb(226 210 255 / 62%), transparent 34rem),
-    linear-gradient(145deg, #fbf9ff 0%, var(--fondo) 52%, #f2edfc 100%);
+  background: linear-gradient(180deg, var(--cielo-noche) 0%, var(--cielo-medio) 55%, var(--cielo-atardecer) 100%) fixed;
+  background-color: var(--cielo-noche);
   font-family: "Nunito", "Avenir Next", Avenir, sans-serif;
 }
 
@@ -54,7 +59,7 @@ section {
 
 section > h2 {
   margin: 0 0 1.35rem;
-  color: var(--violeta-profundo);
+  color: var(--titulo);
   font-family: "Nunito", "Avenir Next", Avenir, sans-serif;
   font-size: clamp(1.8rem, 8vw, 2.35rem);
   font-weight: 700;
@@ -73,7 +78,7 @@ button {
   border: 1px solid transparent;
   border-radius: 0.7rem;
   padding: 0.65rem 0.95rem;
-  color: var(--violeta-profundo);
+  color: var(--titulo);
   background: var(--superficie-suave);
   cursor: pointer;
   font: inherit;
@@ -104,21 +109,21 @@ textarea:focus-visible {
   min-height: 2.45rem;
   border-radius: 999px;
   padding: 0.5rem 1rem;
-  color: var(--violeta-profundo);
-  background: #eee7fa;
+  color: var(--titulo);
+  background: var(--superficie-suave);
 }
 
 #filtros button.bg-black,
 #filtros button.text-white {
-  color: #fff;
+  color: var(--tinta);
   background: var(--violeta);
 }
 
 #btn-sorteo {
   min-height: 3.5rem;
   border-radius: 1rem;
-  color: #fff;
-  background: linear-gradient(115deg, #8b68c9, #6d4ba9);
+  color: var(--tinta);
+  background: linear-gradient(115deg, #76609f, #5c4787);
   box-shadow: 0 9px 22px rgb(105 72 163 / 24%);
   font-size: 1.05rem;
 }
@@ -131,13 +136,13 @@ textarea:focus-visible {
 #tarjeta {
   border: 1px solid var(--borde);
   border-radius: 1rem;
-  background: rgb(255 255 255 / 84%);
+  background: rgb(47 39 80 / 90%);
   box-shadow: var(--sombra);
 }
 
 #tarjeta-categoria {
   margin: 0 0 0.4rem;
-  color: var(--violeta);
+  color: var(--violeta-claro);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -148,7 +153,7 @@ textarea:focus-visible {
 }
 
 #btn-otro {
-  color: var(--violeta);
+  color: var(--violeta-claro);
   background: transparent;
   text-decoration: underline;
   text-underline-offset: 0.2em;
@@ -161,7 +166,7 @@ textarea:focus-visible {
 }
 
 label {
-  color: var(--violeta-profundo);
+  color: var(--titulo);
   font-size: 0.93rem;
   font-weight: 700;
 }
@@ -175,7 +180,7 @@ label {
   border-radius: 0.7rem;
   padding: 0.65rem 0.8rem;
   color: var(--tinta);
-  background: rgb(255 255 255 / 82%);
+  background: var(--superficie);
   font: inherit;
 }
 
@@ -190,7 +195,7 @@ label {
   padding: 1rem 1.1rem;
   border: 1px solid var(--borde);
   border-radius: 0.8rem;
-  background: rgb(255 255 255 / 88%);
+  background: rgb(47 39 80 / 92%);
   box-shadow: 0 5px 18px rgb(75 48 122 / 6%);
 }
 
@@ -224,12 +229,12 @@ label {
 
 .acciones-plan button:not(.boton-principal) {
   border-color: var(--borde);
-  color: var(--violeta-profundo);
-  background: #faf8fe;
+  color: var(--titulo);
+  background: var(--superficie-suave);
 }
 
 .boton-principal {
-  color: #fff;
+  color: var(--tinta);
   background: var(--violeta);
 }
 
@@ -239,10 +244,10 @@ label {
   bottom: 6rem;
   width: 3.7rem;
   height: 3.7rem;
-  border: 3px solid #fff;
+  border: 3px solid var(--violeta-claro);
   border-radius: 50%;
   padding: 0;
-  color: #fff;
+  color: var(--tinta);
   background: var(--violeta);
   box-shadow: 0 8px 22px rgb(75 48 122 / 28%);
   font-size: 2rem;
@@ -283,7 +288,7 @@ label {
 #formulario-plan h3,
 .modal-contenido h3 {
   margin: 0 0 0.35rem;
-  color: var(--violeta-profundo);
+  color: var(--titulo);
   font-family: "Nunito", "Avenir Next", Avenir, sans-serif;
   font-size: 1.45rem;
 }
@@ -299,7 +304,7 @@ label {
   border-radius: 0.65rem;
   padding: 0.65rem 0.75rem;
   color: var(--tinta);
-  background: #fcfaff;
+  background: #251f42;
   font: inherit;
 }
 
@@ -315,8 +320,8 @@ label {
 #formulario-plan #btn-cerrar-modal,
 .modal-acciones button:not(.boton-principal) {
   border-color: var(--borde);
-  color: var(--violeta-profundo);
-  background: #f6f1fd;
+  color: var(--titulo);
+  background: var(--superficie-suave);
 }
 
 .modal-acciones {
@@ -333,11 +338,11 @@ label {
   display: block;
   width: 100%;
   margin-top: 0.85rem;
-  border: 7px solid #fff;
+  border: 7px solid var(--superficie-suave);
   border-radius: 0.25rem;
   padding: 0;
   overflow: hidden;
-  background: #fff;
+  background: var(--superficie-suave);
   box-shadow: 0 5px 16px rgb(75 48 122 / 15%);
 }
 
@@ -362,7 +367,7 @@ label {
 .visor-foto img {
   max-width: min(100%, 72rem);
   max-height: 85vh;
-  border: 0.6rem solid #fff;
+  border: 0.6rem solid var(--superficie-suave);
   border-radius: 0.35rem;
   object-fit: contain;
   box-shadow: 0 18px 55px rgb(20 12 35 / 35%);
@@ -375,7 +380,7 @@ label {
   width: 2.8rem;
   min-height: 2.8rem;
   border-radius: 50%;
-  color: #fff;
+  color: var(--tinta);
   background: var(--violeta-profundo);
   font-size: 1.5rem;
 }
@@ -385,8 +390,8 @@ nav {
   justify-content: center;
   gap: 0.55rem;
   padding: 0.7rem 1rem max(0.7rem, env(safe-area-inset-bottom));
-  border-top: 1px solid rgb(214 199 235 / 85%);
-  background: rgb(255 255 255 / 88%);
+  border-top: 1px solid var(--borde);
+  background: rgb(47 39 80 / 92%);
   box-shadow: 0 -7px 25px rgb(75 48 122 / 8%);
   backdrop-filter: blur(14px);
 }
@@ -401,7 +406,7 @@ nav button {
 
 nav button:hover,
 nav button:focus-visible {
-  color: var(--violeta-profundo);
+  color: var(--titulo);
   background: var(--superficie-suave);
 }
 
@@ -410,13 +415,13 @@ nav button:focus-visible {
   border: 1px solid var(--borde);
   border-radius: 1rem;
   padding: clamp(1.25rem, 5vw, 2rem);
-  background: rgb(255 255 255 / 90%);
+  background: rgb(47 39 80 / 92%);
   box-shadow: var(--sombra);
 }
 
 .auth-panel h1 {
   margin: 0;
-  color: var(--violeta-profundo);
+  color: var(--titulo);
   font-family: "Nunito", "Avenir Next", Avenir, sans-serif;
   font-size: 1.8rem;
 }
@@ -439,14 +444,14 @@ nav button:focus-visible {
   border-radius: 0.65rem;
   padding: 0.65rem 0.75rem;
   color: var(--tinta);
-  background: #fcfaff;
+  background: #251f42;
   font: inherit;
 }
 
 #estado-login {
   min-height: 1.2rem;
   margin: 0;
-  color: #a22d61;
+  color: #f0b4cc;
   font-size: 0.9rem;
 }
 
@@ -486,4 +491,91 @@ nav button:focus-visible {
     margin-top: 2vh;
     padding: 1.1rem;
   }
+}
+
+/* ===== Ajustes para móvil ===== */
+
+/* Tacto: sin demora por doble toque */
+button, input, select, textarea {
+  touch-action: manipulation;
+}
+
+/* Chips con al menos 44px de alto */
+#filtros button,
+#btn-otro {
+  min-height: 2.75rem;
+}
+
+/* Pestaña activa */
+nav button[aria-current="page"] {
+  color: var(--tinta);
+  background: var(--violeta);
+}
+
+/* Zonas seguras (notch y barra de gestos) */
+body {
+  padding-top: max(1.4rem, env(safe-area-inset-top));
+  padding-bottom: calc(10rem + env(safe-area-inset-bottom));
+}
+
+#btn-abrir-formulario {
+  bottom: calc(5.25rem + env(safe-area-inset-bottom));
+}
+
+/* Textos largos no rompen la tarjeta */
+.plan-card h3,
+.recuerdo-card h3,
+#tarjeta-titulo {
+  overflow-wrap: anywhere;
+}
+
+/* En pantallas táctiles no se queda "pegado" el hover */
+@media (hover: none) {
+  button:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
+  button:active {
+    transform: scale(0.97);
+  }
+}
+
+/* ===== Transición entre Hoy, Pendientes y Bitácora ===== */
+@keyframes vista-fundido {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes vista-subir {
+  from { transform: translateY(14px); }
+  to { transform: translateY(0); }
+}
+
+/* La sección visible aparece poco a poco */
+.app-vista:not(.hidden) {
+  animation: vista-fundido 0.45s ease;
+}
+
+/* Su contenido sube suavemente (los botones flotantes y ventanas no se mueven) */
+.app-vista:not(.hidden) > h2,
+.app-vista:not(.hidden) > #filtros,
+.app-vista:not(.hidden) > #btn-sorteo,
+.app-vista:not(.hidden) > #filtro-pendientes,
+.app-vista:not(.hidden) > .lista-tarjetas {
+  animation: vista-subir 0.45s ease;
+}
+
+/* Respeta a quien desactiva las animaciones en su teléfono */
+@media (prefers-reduced-motion: reduce) {
+  .app-vista:not(.hidden),
+  .app-vista:not(.hidden) > * {
+    animation: none !important;
+  }
+}
+
+/* Botón de borrar recuerdo: rosa apagado, para distinguirlo sin cansar la vista */
+.acciones-plan button.boton-limpiar:not(.boton-principal) {
+  border-color: #8a5478;
+  color: #f0b4cc;
 }
