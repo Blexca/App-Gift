@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.2/dist/browser-image-compression.js"></script>
     <script src="app.js" defer></script>
     <link rel="stylesheet" href="estilos.css">
     <title>¿Qué hacemos hoy?</title>
@@ -28,9 +29,17 @@
         </article>
         <p id="sin-planes" class="hidden mt-4">No hay planes disponibles</p>
     </section>
-    <section id="vista-pendiente">
-        <h2 class="text-2xl font-bold">Pendiente</h2>  
-        <div id="lista-pendientes"></div>
+    <section id="vista-pendiente" class="hidden">
+        <h2 class="text-2xl font-bold">Pendientes</h2>
+        <label for="filtro-pendientes">Filtrar pendientes:</label>
+        <select id="filtro-pendientes">
+            <option value="todos">Todas las categorías</option>
+            <option value="comida">Comida</option>
+            <option value="en_casa">En casa</option>
+            <option value="salida">Salida</option>
+            <option value="sorpresa">Sorpresa</option>
+        </select>  
+        <div id="lista-pendientes" class="lista-tarjetas"></div>
         <button id="btn-abrir-formulario" type="button" class="fixed bottom-20 right-4 rounded-full bg-black p-4 text-2xl text-white shadow-lg" aria-label="Agregar plan">+</button>
         <div id="modal-plan" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="titulo-modal">
             <form id="formulario-plan" class="mx-auto mt-16 max-w-md rounded-xl bg-white p-6">
@@ -58,14 +67,51 @@
                 </div>
             </form>
         </div>
+        <div id="modal-completar" class="hidden modal-capa" role="dialog" aria-modal="true" aria-labelledby="titulo-completar">
+            <form id="formulario-completar" class="modal-contenido">
+                <h3 id="titulo-completar">Completar plan</h3>
+                <label for="fecha-completar">Fecha</label>
+                <input id="fecha-completar" name="fecha" type="date" required>
+                <label for="nota-completar">Nota</label>
+                <textarea id="nota-completar" name="nota" rows="4" placeholder="¿Cómo estuvo?"></textarea>
+                <label for="foto-completar">Foto (opcional)</label>
+                <input id="foto-completar" name="foto" type="file" accept="image/*">
+                <div class="modal-acciones">
+                    <button id="btn-cerrar-completar" type="button">Cancelar</button>
+                    <button type="submit" class="boton-principal">Guardar recuerdo</button>
+                </div>
+            </form>
+        </div>
     </section>
-    <section id="vista-bitacora">
-        <h2 class="text-2xl font-bold">Bitacora</h2>
+    <section id="vista-bitacora" class="hidden">
+        <h2 class="text-2xl font-bold">Bitácora</h2>
+        <div id="lista-bitacora" class="lista-tarjetas"></div>
+        <div id="modal-recuerdo" class="hidden modal-capa" role="dialog" aria-modal="true" aria-labelledby="titulo-recuerdo">
+            <form id="formulario-recuerdo" class="modal-contenido">
+                <h3 id="titulo-recuerdo">Editar recuerdo</h3>
+                <label for="fecha-recuerdo">Fecha</label>
+                <input id="fecha-recuerdo" name="fecha" type="date" required>
+                <label for="nota-recuerdo">Nota</label>
+                <textarea id="nota-recuerdo" name="nota" rows="4"></textarea>
+                <label for="foto-recuerdo">Reemplazar foto (opcional)</label>
+                <input id="foto-recuerdo" name="foto" type="file" accept="image/*">
+                <div class="modal-acciones">
+                    <button id="btn-cerrar-recuerdo" type="button">Cancelar</button>
+                    <button type="submit" class="boton-principal">Guardar cambios</button>
+                </div>
+            </form>
+        </div>
+        <div id="modal-foto" class="hidden modal-capa visor-foto" role="dialog" aria-modal="true" aria-label="Foto ampliada">
+            <button id="btn-cerrar-foto" type="button" class="cerrar-foto" aria-label="Cerrar foto">×</button>
+            <img id="foto-ampliada" alt="">
+        </div>
     </section>
-    <nav class="fixed bottom-0 w-full flex">
+    <nav class="fixed bottom-0 w-full flex" aria-label="Navegación principal">
         <button data-vista="hoy">Hoy</button>
-        <button data-vista="pendiente">Pendiente</button>
-        <button data-vista="bitacora">Bitacora</button>
+        <button data-vista="pendiente">Pendientes</button>
+        <button data-vista="bitacora">Bitácora</button>
     </nav>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
 </body>
 </html>
