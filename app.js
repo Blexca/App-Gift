@@ -41,13 +41,13 @@ async function cargarDatos() {
 
     planes = planesResult.data || [];
     bitacora = await Promise.all((recuerdosResult.data || []).map(async (recuerdo) => {
-        if (!recuerdo.foto_path) return { ...recuerdo, titulo: recuerdo.planes?.titulo || "Plan realizado", foto_url: "" };
+        if (!recuerdo.foto_path) return { ...recuerdo, titulo: recuerdo.planes?.titulo || recuerdo.titulo || "Plan realizado", foto_url: "" };
         const { data, error } = await db.storage.from(FOTO_BUCKET).createSignedUrl(recuerdo.foto_path, 3600);
         if (error) {
             console.error("No se pudo obtener la foto del recuerdo", error);
-            return { ...recuerdo, titulo: recuerdo.planes?.titulo || "Plan realizado", foto_url: "" };
+            return { ...recuerdo, titulo: recuerdo.planes?.titulo || recuerdo.titulo || "Plan realizado", foto_url: "" };
         }
-        return { ...recuerdo, titulo: recuerdo.planes?.titulo || "Plan realizado", foto_url: data.signedUrl };
+        return { ...recuerdo, titulo: recuerdo.planes?.titulo || recuerdo.titulo || "Plan realizado", foto_url: data.signedUrl };
     }));
     renderPendientes();
     renderBitacora();
@@ -315,6 +315,8 @@ formularioCompletar.addEventListener("submit", async (evento) => {
         const datos = new FormData(formularioCompletar);
         fotoPath = await subirFoto(datos.get("foto"), plan.id);
         const { data, error } = await db.from("recuerdos").insert({
+            titulo: plan.titulo,
+            categoria: plan.categoria,
             plan_id: plan.id,
             fecha: datos.get("fecha"),
             nota: datos.get("nota").trim(),
