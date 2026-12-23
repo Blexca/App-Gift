@@ -127,7 +127,7 @@ function renderPendientes() {
         const titulo = document.createElement("h3");
         titulo.textContent = plan.titulo;
         const detalle = document.createElement("p");
-        detalle.textContent = `${nombresCategoria[plan.categoria]} · Costo: ${plan.costo}`;
+        detalle.textContent = nombresCategoria[plan.categoria];
         const acciones = document.createElement("div");
         acciones.className = "acciones-plan";
         const completar = document.createElement("button");
@@ -142,7 +142,6 @@ function renderPendientes() {
             planEditandoId = plan.id;
             formularioPlan.elements.titulo.value = plan.titulo;
             formularioPlan.elements.categoria.value = plan.categoria;
-            formularioPlan.elements.costo.value = plan.costo;
             document.getElementById("titulo-modal").textContent = "Editar plan";
             modalPlan.classList.remove("hidden");
         });
@@ -228,8 +227,8 @@ formularioPlan.addEventListener("submit", async (evento) => {
     boton.disabled = true;
     try {
         const resultado = planEditandoId
-            ? await db.from("planes").update({ titulo: datos.titulo.trim(), categoria: datos.categoria, costo: datos.costo }).eq("id", planEditandoId)
-            : await db.from("planes").insert({ titulo: datos.titulo.trim(), categoria: datos.categoria, costo: datos.costo });
+            ? await db.from("planes").update({ titulo: datos.titulo.trim(), categoria: datos.categoria }).eq("id", planEditandoId)
+            : await db.from("planes").insert({ titulo: datos.titulo.trim(), categoria: datos.categoria });
         if (resultado.error) throw resultado.error;
         cerrarFormularioPlan();
         await cargarDatos();

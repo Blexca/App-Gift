@@ -44,7 +44,7 @@ body {
   background:
     radial-gradient(ellipse at 12% 0%, rgb(226 210 255 / 62%), transparent 34rem),
     linear-gradient(145deg, #fbf9ff 0%, var(--fondo) 52%, #f2edfc 100%);
-  font-family: "Avenir Next", Avenir, "Trebuchet MS", sans-serif;
+  font-family: "Nunito", "Avenir Next", Avenir, sans-serif;
 }
 
 section {
@@ -55,7 +55,7 @@ section {
 section > h2 {
   margin: 0 0 1.35rem;
   color: var(--violeta-profundo);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: "Nunito", "Avenir Next", Avenir, sans-serif;
   font-size: clamp(1.8rem, 8vw, 2.35rem);
   font-weight: 700;
 }
@@ -198,7 +198,7 @@ label {
 .recuerdo-card h3 {
   margin: 0;
   color: var(--tinta);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: "Nunito", "Avenir Next", Avenir, sans-serif;
   font-size: 1.15rem;
   font-weight: 700;
 }
@@ -284,7 +284,7 @@ label {
 .modal-contenido h3 {
   margin: 0 0 0.35rem;
   color: var(--violeta-profundo);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: "Nunito", "Avenir Next", Avenir, sans-serif;
   font-size: 1.45rem;
 }
 
@@ -417,7 +417,7 @@ nav button:focus-visible {
 .auth-panel h1 {
   margin: 0;
   color: var(--violeta-profundo);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: "Nunito", "Avenir Next", Avenir, sans-serif;
   font-size: 1.8rem;
 }
 
