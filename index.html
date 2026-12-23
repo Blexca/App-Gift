@@ -5,12 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.2/dist/browser-image-compression.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="supabase.js" defer></script>
     <script src="app.js" defer></script>
     <link rel="stylesheet" href="estilos.css">
     <title>¿Qué hacemos hoy?</title>
 </head>
 <body>
-    <section id="vista-hoy">
+    <section id="vista-auth" class="auth-panel" aria-labelledby="titulo-auth">
+        <h1 id="titulo-auth">¿Qué hacemos hoy?</h1>
+        <p>Inicia sesión para ver los planes compartidos.</p>
+        <form id="formulario-login">
+            <label for="correo-login">Correo</label>
+            <input id="correo-login" name="email" type="email" autocomplete="username" required>
+            <label for="clave-login">Contraseña</label>
+            <input id="clave-login" name="password" type="password" autocomplete="current-password" required>
+            <p id="estado-login" role="status" aria-live="polite"></p>
+            <button type="submit" class="boton-principal">Iniciar sesión</button>
+        </form>
+    </section>
+    <main id="app-shell" class="hidden">
+        <header class="app-header">
+            <p id="usuario-actual"></p>
+            <button id="btn-cerrar-sesion" type="button">Cerrar sesión</button>
+        </header>
+    <section id="vista-hoy" class="app-vista">
         <h2 class="text-2xl font-bold">Hoy</h2>
         <div id="filtros" class="flex gap-2 my-4" >
             <button data-categoria="todos" class="px-3 py-1 rounded-full bg-black text-white">Todos</button>
@@ -29,7 +48,7 @@
         </article>
         <p id="sin-planes" class="hidden mt-4">No hay planes disponibles</p>
     </section>
-    <section id="vista-pendiente" class="hidden">
+    <section id="vista-pendiente" class="hidden app-vista">
         <h2 class="text-2xl font-bold">Pendientes</h2>
         <label for="filtro-pendientes">Filtrar pendientes:</label>
         <select id="filtro-pendientes">
@@ -83,7 +102,7 @@
             </form>
         </div>
     </section>
-    <section id="vista-bitacora" class="hidden">
+    <section id="vista-bitacora" class="hidden app-vista">
         <h2 class="text-2xl font-bold">Bitácora</h2>
         <div id="lista-bitacora" class="lista-tarjetas"></div>
         <div id="modal-recuerdo" class="hidden modal-capa" role="dialog" aria-modal="true" aria-labelledby="titulo-recuerdo">
@@ -111,7 +130,6 @@
         <button data-vista="pendiente">Pendientes</button>
         <button data-vista="bitacora">Bitácora</button>
     </nav>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="supabase.js"></script>
+    </main>
 </body>
 </html>

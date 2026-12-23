@@ -1,64 +1,119 @@
-const STORAGE_KEY = "app-gift-datos";
-const planesIniciales = [
-    {id: crypto.randomUUID(), titulo:"Cocinar Camarones apanados", categoria:"en_casa", costo:"$$", completado:false},
-    {id: crypto.randomUUID(), titulo:"Cocinar Encebollado", categoria:"en_casa", costo:"$", completado:false},
-    {id: crypto.randomUUID(), titulo:"Cocinar Pasta desde cero", categoria:"en_casa", costo:"$", completado:false},
-    {id: crypto.randomUUID(), titulo:"Comer en el portal", categoria:"comida", costo:"$", completado:true},
-    {id: crypto.randomUUID(), titulo:"Comer Encebollado", categoria:"comida", costo:"$", completado:false},
-    {id: crypto.randomUUID(), titulo:"Comer Chaulafan", categoria:"comida", costo:"$$", completado:false},
-    {id: crypto.randomUUID(), titulo:"Ir a una piscina", categoria:"salida", costo:"$$", completado:false},
-    {id: crypto.randomUUID(), titulo:"Spa en casa", categoria:"sorpresa", costo:"$", completado:false},
-    {id: crypto.randomUUID(), titulo:"Cocinar Patacones con queso y café", categoria:"en_casa", costo:"$", completado:false},
-    {id: crypto.randomUUID(), titulo:"Comer Bolón de chicharrón", categoria:"comida", costo:"$", completado:false},
-    {id: crypto.randomUUID(), titulo:"Comer Hornado en el mercado", categoria:"comida", costo:"$$", completado:false},
-    {id: crypto.randomUUID(), titulo:"Caminar por el Parque Metropolitano", categoria:"salida", costo:"$", completado:false},
-    {id: crypto.randomUUID(), titulo:"Ir al cine y pedir canguil", categoria:"salida", costo:"$$", completado:false},
-    {id: crypto.randomUUID(), titulo:"Noche de películas con snacks", categoria:"sorpresa", costo:"$", completado:false},
-];
-const datosGuardados = (() => {
-    try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-    } catch {
-        return {};
-    }
-})();
-const planes = Array.isArray(datosGuardados.planes) ? datosGuardados.planes : planesIniciales;
-const bitacora = Array.isArray(datosGuardados.bitacora) ? datosGuardados.bitacora : [];
+const FOTO_BUCKET = "recuerdos-fotos";
+const nombresCategoria = { comida: "Comida", en_casa: "Casa", salida: "Salida", sorpresa: "Sorpresa" };
+let planes = [];
+let bitacora = [];
+let usuario = null;
 let categoriaActiva = "todos";
 let planActual = null;
 let planEditandoId = null;
 let planCompletandoId = null;
 let recuerdoEditandoId = null;
-function guardarDatos() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ planes, bitacora }));
+
+const modalPlan = document.getElementById("modal-plan");
+const formularioPlan = document.getElementById("formulario-plan");
+const modalCompletar = document.getElementById("modal-completar");
+const formularioCompletar = document.getElementById("formulario-completar");
+const modalRecuerdo = document.getElementById("modal-recuerdo");
+const formularioRecuerdo = document.getElementById("formulario-recuerdo");
+const modalFoto = document.getElementById("modal-foto");
+
+function mostrarVista(nombre) {
+    document.querySelectorAll(".app-vista").forEach((seccion) => seccion.classList.add("hidden"));
+    document.getElementById(`vista-${nombre}`).classList.remove("hidden");
 }
-function mostrarVista(nombre) { 
-    const secciones = document.querySelectorAll("section"); //Aqui utilizo un QuerySelectorAll para seleccionar todas las secciones de la pagina y guardarlas en una variable llamada secciones
-    secciones.forEach ((seccion) => { //Aqui utilizo un forEach para recorrer todas las secciones y ocultarlas
-        seccion.classList.add("hidden"); //Aqui utilizo un classList para agregar la clase hidden a cada seccio. El hidden es una clase que oculta el elemento en la pagina
+
+function setEstadoLogin(mensaje) {
+    document.getElementById("estado-login").textContent = mensaje;
+}
+
+function mostrarError(error, contexto) {
+    console.error(contexto, error);
+    window.alert(`${contexto}: ${error.message || error}`);
+}
+
+async function cargarDatos() {
+    const [planesResult, recuerdosResult] = await Promise.all([
+        db.from("planes").select("*").order("created_at", { ascending: true }),
+        db.from("recuerdos").select("*, planes(titulo, categoria)").order("fecha", { ascending: false }),
+    ]);
+    if (planesResult.error) throw planesResult.error;
+    if (recuerdosResult.error) throw recuerdosResult.error;
+
+    planes = planesResult.data || [];
+    bitacora = await Promise.all((recuerdosResult.data || []).map(async (recuerdo) => {
+        if (!recuerdo.foto_path) return { ...recuerdo, titulo: recuerdo.planes?.titulo || "Plan realizado", foto_url: "" };
+        const { data, error } = await db.storage.from(FOTO_BUCKET).createSignedUrl(recuerdo.foto_path, 3600);
+        if (error) {
+            console.error("No se pudo obtener la foto del recuerdo", error);
+            return { ...recuerdo, titulo: recuerdo.planes?.titulo || "Plan realizado", foto_url: "" };
+        }
+        return { ...recuerdo, titulo: recuerdo.planes?.titulo || "Plan realizado", foto_url: data.signedUrl };
+    }));
+    renderPendientes();
+    renderBitacora();
+}
+
+async function iniciarAplicacion(session) {
+    usuario = session.user;
+    document.getElementById("usuario-actual").textContent = usuario.email || "Sesión activa";
+    document.getElementById("vista-auth").classList.add("hidden");
+    document.getElementById("app-shell").classList.remove("hidden");
+    mostrarVista("hoy");
+    try {
+        await cargarDatos();
+    } catch (error) {
+        mostrarError(error, "No se pudieron cargar los datos");
+    }
+}
+
+document.getElementById("formulario-login").addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    const formulario = evento.currentTarget;
+    const boton = formulario.querySelector('[type="submit"]');
+    const datos = new FormData(formulario);
+    boton.disabled = true;
+    setEstadoLogin("Conectando...");
+    const { data, error } = await db.auth.signInWithPassword({
+        email: datos.get("email").trim(),
+        password: datos.get("password"),
     });
-    const activa = document.getElementById("vista-" + nombre); //Aqui utilizo un getElementById para seleccionar la seccion que quiero mostrar y guardarla en una variable llamada activa. El id de cada seccion es "vista-" + el nombre de la vista
-    activa.classList.remove("hidden"); //Aqui utilizo un classList para quitar la clase hidden a la seccion que quiero mostrar
-}    
-const botones = document.querySelectorAll("nav button"); //Aqui utilizo un QuerySelectorAll para seleccionar todos los botones del nav y guardarlos en una variable llamada botones
-botones.forEach((boton) => { //Aqui utilizo un forEach para recorrer todos los botones y agregarles un evento click
-    boton.addEventListener("click", () => { //Aqui utilizo un addEventListener para agregar un evento click a cada boton. Cuando se haga click en un boton, se ejecutara la funcion mostrarVista con el nombre de la vista que quiero mostrar
-        mostrarVista(boton.dataset.vista);  //Aqui utilizo un dataset para obtener el valor del atributo data-vista del boton que se hizo click y pasarlo como parametro a la funcion mostrarVista
-    });
+    boton.disabled = false;
+    if (error) {
+        setEstadoLogin(error.message);
+        return;
+    }
+    formulario.reset();
+    setEstadoLogin("");
+    await iniciarAplicacion(data.session);
 });
-mostrarVista("hoy"); //Aqui llamo a la funcion mostrarVista con el parametro "hoy" para que se muestre la vista de hoy al cargar la pagina
+
+document.getElementById("btn-cerrar-sesion").addEventListener("click", async () => {
+    const { error } = await db.auth.signOut();
+    if (error) {
+        mostrarError(error, "No se pudo cerrar la sesión");
+        return;
+    }
+    usuario = null;
+    planes = [];
+    bitacora = [];
+    document.getElementById("app-shell").classList.add("hidden");
+    document.getElementById("vista-auth").classList.remove("hidden");
+});
+
+document.querySelectorAll("nav [data-vista]").forEach((boton) => {
+    boton.addEventListener("click", () => mostrarVista(boton.dataset.vista));
+});
+
 function planesFiltrados() {
-  return planes.filter((plan) =>
-    !plan.completado &&
-    (categoriaActiva === "todos" || plan.categoria === categoriaActiva)
-  );
+    return planes.filter((plan) => !plan.completado &&
+        (categoriaActiva === "todos" || plan.categoria === categoriaActiva));
 }
-function renderPendientes(){
+
+function renderPendientes() {
     const contenedor = document.getElementById("lista-pendientes");
     const filtro = document.getElementById("filtro-pendientes").value;
-    const pendientes = planes.filter((plan) =>
-        !plan.completado && (filtro === "todos" || plan.categoria === filtro)
-    );
+    const pendientes = planes.filter((plan) => !plan.completado &&
+        (filtro === "todos" || plan.categoria === filtro));
     contenedor.replaceChildren();
     if (pendientes.length === 0) {
         const vacio = document.createElement("p");
@@ -69,170 +124,135 @@ function renderPendientes(){
     pendientes.forEach((plan) => {
         const tarjeta = document.createElement("article");
         tarjeta.className = "plan-card";
-        tarjeta.dataset.id = plan.id;
         const titulo = document.createElement("h3");
         titulo.textContent = plan.titulo;
         const detalle = document.createElement("p");
-        detalle.textContent = 
-            `${nombresCategoria[plan.categoria]} · Costo: ${plan.costo}`;
-        const botonEditar = document.createElement("button")
-        botonEditar.type = "button";
-        botonEditar.textContent = "Editar";
-        botonEditar.dataset.accion = "editar";
-        botonEditar.addEventListener("click", () => {
-            planEditandoId = plan.id;
-            document.getElementById("titulo-plan").value = plan.titulo;
-            document.getElementById("categoria-plan").value = plan.categoria;
-            document.getElementById("costo-plan").value = plan.costo;
-            document.getElementById("titulo-modal").textContent = "Editar plan";
-            document.getElementById("modal-plan").classList.remove("hidden");
-        });
-        const botonEliminar = document.createElement("button");
-        botonEliminar.type = "button";
-        botonEliminar.textContent = "Eliminar";
-        botonEliminar.dataset.accion = "eliminar";
-        botonEliminar.addEventListener("click", () => {
-            const confirmar = window.confirm(`¿Eliminar "${plan.titulo}"?`);
-            if (!confirmar) {
-                return;
-            }
-            const indicePlan = planes.findIndex(
-                (planEnArreglo) => planEnArreglo.id === plan.id
-            );
-            if (indicePlan === -1) {
-                throw new Error("No se encuentra el plan que se quiere eliminar");
-            };
-            planes.splice(indicePlan, 1);
-            if (planActual !== null && planActual.id === plan.id) {
-                planActual = null;
-            };
-            guardarDatos();
-            renderPendientes();
-        });
-        const botonCompletar = document.createElement("button");
-        botonCompletar.type = "button";
-        botonCompletar.textContent = "¡Lo hacemos!";
-        botonCompletar.className = "boton-principal";
-        botonCompletar.addEventListener("click", () => abrirModalCompletar(plan));
+        detalle.textContent = `${nombresCategoria[plan.categoria]} · Costo: ${plan.costo}`;
         const acciones = document.createElement("div");
         acciones.className = "acciones-plan";
-        acciones.append(botonCompletar, botonEditar, botonEliminar);
+        const completar = document.createElement("button");
+        completar.type = "button";
+        completar.textContent = "¡Lo hacemos!";
+        completar.className = "boton-principal";
+        completar.addEventListener("click", () => abrirModalCompletar(plan));
+        const editar = document.createElement("button");
+        editar.type = "button";
+        editar.textContent = "Editar";
+        editar.addEventListener("click", () => {
+            planEditandoId = plan.id;
+            formularioPlan.elements.titulo.value = plan.titulo;
+            formularioPlan.elements.categoria.value = plan.categoria;
+            formularioPlan.elements.costo.value = plan.costo;
+            document.getElementById("titulo-modal").textContent = "Editar plan";
+            modalPlan.classList.remove("hidden");
+        });
+        const eliminar = document.createElement("button");
+        eliminar.type = "button";
+        eliminar.textContent = "Eliminar";
+        eliminar.addEventListener("click", () => eliminarPlan(plan));
+        acciones.append(completar, editar, eliminar);
         tarjeta.append(titulo, detalle, acciones);
-        contenedor.append(tarjeta);   
+        contenedor.append(tarjeta);
     });
 }
+
 document.getElementById("filtro-pendientes").addEventListener("change", renderPendientes);
-const chips = document.querySelectorAll("#filtros button");
-chips.forEach((chip) => {
-  chip.addEventListener("click", () => {
-    categoriaActiva = chip.dataset.categoria;
-    planActual = null;
-    chips.forEach((otro) => {
-      otro.classList.remove("bg-black", "text-white");
-      otro.classList.add("bg-gray-200");
+document.querySelectorAll("#filtros button").forEach((chip) => {
+    chip.addEventListener("click", () => {
+        categoriaActiva = chip.dataset.categoria;
+        document.querySelectorAll("#filtros button").forEach((otro) => {
+            otro.classList.remove("bg-black", "text-white");
+            otro.classList.add("bg-gray-200");
+        });
+        chip.classList.remove("bg-gray-200");
+        chip.classList.add("bg-black", "text-white");
+        document.getElementById("tarjeta").classList.add("hidden");
+        document.getElementById("sin-planes").classList.add("hidden");
     });
-    chip.classList.remove("bg-gray-200");
-    chip.classList.add("bg-black", "text-white");
-    document.getElementById("tarjeta").classList.add("hidden");
-    document.getElementById("sin-planes").classList.add("hidden");
-  });
 });
-const nombresCategoria = {
-    comida: "Comida",
-    en_casa: "Casa",
-    salida: "Salida",
-    sorpresa: "Sorpresa",
-};
-function sortear(){
+
+function sortear() {
     const lista = planesFiltrados();
     const tarjeta = document.getElementById("tarjeta");
     const aviso = document.getElementById("sin-planes");
-    if (lista.length === 0){
-        tarjeta.classList.add("hidden");   
+    if (lista.length === 0) {
+        tarjeta.classList.add("hidden");
         aviso.classList.remove("hidden");
         return;
-    };
+    }
     aviso.classList.add("hidden");
-    const indice = Math.floor(Math.random() * lista.length);
-    planActual = lista[indice];
+    planActual = lista[Math.floor(Math.random() * lista.length)];
     document.getElementById("tarjeta-categoria").textContent = nombresCategoria[planActual.categoria];
     document.getElementById("tarjeta-titulo").textContent = planActual.titulo;
     tarjeta.classList.remove("hidden");
     animarTarjeta();
 }
-document.getElementById("btn-sorteo").addEventListener("click", sortear);
-function elegirOtro(){
-    const lista = planesFiltrados().filter((plan) => plan !== planActual);
-    if(lista.length === 0 ){
-        sortear();
-        return;
-    }
-    const indice = Math.floor(Math.random() * lista.length);
-    planActual = lista[indice];
+
+function elegirOtro() {
+    const lista = planesFiltrados().filter((plan) => plan.id !== planActual?.id);
+    if (lista.length === 0) return sortear();
+    planActual = lista[Math.floor(Math.random() * lista.length)];
     document.getElementById("tarjeta-categoria").textContent = nombresCategoria[planActual.categoria];
     document.getElementById("tarjeta-titulo").textContent = planActual.titulo;
     animarTarjeta();
 }
-document.getElementById("btn-otro").addEventListener("click", elegirOtro);
-function animarTarjeta(){
+
+function animarTarjeta() {
     const tarjeta = document.getElementById("tarjeta");
     tarjeta.classList.remove("aparecer");
     void tarjeta.offsetWidth;
     tarjeta.classList.add("aparecer");
 }
-renderPendientes();
-const modalPlan = document.getElementById("modal-plan");
-const botonAbrirFormulario = document.getElementById("btn-abrir-formulario");
-const formularioPlan  = document.getElementById("formulario-plan");
-const botonCerrarModal = document.getElementById("btn-cerrar-modal");
-botonAbrirFormulario.addEventListener("click", () => {
+
+document.getElementById("btn-sorteo").addEventListener("click", sortear);
+document.getElementById("btn-otro").addEventListener("click", elegirOtro);
+
+document.getElementById("btn-abrir-formulario").addEventListener("click", () => {
     planEditandoId = null;
     formularioPlan.reset();
     document.getElementById("titulo-modal").textContent = "Nuevo plan";
     modalPlan.classList.remove("hidden");
 });
-botonCerrarModal.addEventListener("click", () => {
+
+function cerrarFormularioPlan() {
     planEditandoId = null;
     formularioPlan.reset();
-    document.getElementById("titulo-modal").textContent = "Nuevo plan";
     modalPlan.classList.add("hidden");
-});
-formularioPlan.addEventListener("submit", (evento) => {
+}
+
+document.getElementById("btn-cerrar-modal").addEventListener("click", cerrarFormularioPlan);
+formularioPlan.addEventListener("submit", async (evento) => {
     evento.preventDefault();
-    const datosFormulario = Object.fromEntries(
-        new FormData(formularioPlan)
-    );
-    if (planEditandoId !== null) {
-        const planAEditar = planes.find((plan) => plan.id === planEditandoId)
-        if (!planAEditar){
-            throw new Error("No se encuentra el plan que se quiere editar");
-        }
-        planAEditar.titulo = datosFormulario.titulo;
-        planAEditar.categoria = datosFormulario.categoria;
-        planAEditar.costo = datosFormulario.costo;
-    } 
-    else {
-        const nuevoPlan = {
-            id: crypto.randomUUID(),
-            titulo: datosFormulario.titulo,
-            categoria: datosFormulario.categoria,
-            costo: datosFormulario.costo,
-            completado: false,
-        };
-        planes.push(nuevoPlan)
+    const boton = formularioPlan.querySelector('[type="submit"]');
+    const datos = Object.fromEntries(new FormData(formularioPlan));
+    boton.disabled = true;
+    try {
+        const resultado = planEditandoId
+            ? await db.from("planes").update({ titulo: datos.titulo.trim(), categoria: datos.categoria, costo: datos.costo }).eq("id", planEditandoId)
+            : await db.from("planes").insert({ titulo: datos.titulo.trim(), categoria: datos.categoria, costo: datos.costo });
+        if (resultado.error) throw resultado.error;
+        cerrarFormularioPlan();
+        await cargarDatos();
+    } catch (error) {
+        mostrarError(error, "No se pudo guardar el plan");
+    } finally {
+        boton.disabled = false;
     }
-    planEditandoId = null;
-    guardarDatos();
-    renderPendientes();
-    formularioPlan.reset();
-    modalPlan.classList.add("hidden");
 });
 
-const modalCompletar = document.getElementById("modal-completar");
-const formularioCompletar = document.getElementById("formulario-completar");
-const modalRecuerdo = document.getElementById("modal-recuerdo");
-const formularioRecuerdo = document.getElementById("formulario-recuerdo");
-const modalFoto = document.getElementById("modal-foto");
+async function eliminarPlan(plan) {
+    if (!window.confirm(`¿Eliminar "${plan.titulo}"?`)) return;
+    try {
+        const { data: recuerdos, error: lecturaError } = await db.from("recuerdos").select("foto_path").eq("plan_id", plan.id);
+        if (lecturaError) throw lecturaError;
+        const { error } = await db.from("planes").delete().eq("id", plan.id);
+        if (error) throw error;
+        await borrarFotos((recuerdos || []).map((recuerdo) => recuerdo.foto_path).filter(Boolean));
+        await cargarDatos();
+    } catch (error) {
+        mostrarError(error, "No se pudo eliminar el plan");
+    }
+}
 
 function abrirModalCompletar(plan) {
     planCompletandoId = plan.id;
@@ -243,26 +263,34 @@ function abrirModalCompletar(plan) {
     modalCompletar.classList.remove("hidden");
 }
 
-function leerImagenComoDataURL(archivo) {
-    return new Promise((resolve, reject) => {
-        const lector = new FileReader();
-        lector.onload = () => resolve(lector.result);
-        lector.onerror = () => reject(new Error("No se pudo leer la imagen."));
-        lector.readAsDataURL(archivo);
+async function comprimirImagen(archivo) {
+    if (!archivo || archivo.size === 0) return null;
+    if (typeof imageCompression !== "function") throw new Error("No cargó el compresor de imágenes. Revisa tu conexión.");
+    return imageCompression(archivo, {
+        maxSizeMB: 0.45,
+        maxWidthOrHeight: 1280,
+        useWebWorker: true,
+        fileType: "image/webp",
     });
 }
 
-async function comprimirImagen(archivo) {
-    if (!archivo || archivo.size === 0) return "";
-    if (typeof imageCompression !== "function") {
-        throw new Error("No se pudo cargar el compresor de imágenes. Revisa tu conexión e inténtalo otra vez.");
-    }
-    const imagenComprimida = await imageCompression(archivo, {
-        maxSizeMB: 0.7,
-        maxWidthOrHeight: 1600,
-        useWebWorker: true,
+async function subirFoto(archivo, planId) {
+    const comprimida = await comprimirImagen(archivo);
+    if (!comprimida) return null;
+    const ruta = `${usuario.id}/${planId}/${crypto.randomUUID()}.webp`;
+    const { error } = await db.storage.from(FOTO_BUCKET).upload(ruta, comprimida, {
+        contentType: "image/webp",
+        cacheControl: "3600",
+        upsert: false,
     });
-    return leerImagenComoDataURL(imagenComprimida);
+    if (error) throw error;
+    return ruta;
+}
+
+async function borrarFotos(rutas) {
+    if (rutas.length === 0) return;
+    const { error } = await db.storage.from(FOTO_BUCKET).remove(rutas);
+    if (error) console.error("No se pudieron borrar algunas fotos", error);
 }
 
 function cerrarModal(modal) {
@@ -279,31 +307,33 @@ formularioCompletar.addEventListener("submit", async (evento) => {
     evento.preventDefault();
     const plan = planes.find((item) => item.id === planCompletandoId);
     if (!plan) return;
-    const botonGuardar = formularioCompletar.querySelector('[type="submit"]');
-    botonGuardar.disabled = true;
+    const boton = formularioCompletar.querySelector('[type="submit"]');
+    boton.disabled = true;
+    let fotoPath = null;
+    let recuerdoId = null;
     try {
         const datos = new FormData(formularioCompletar);
-        const foto = await comprimirImagen(datos.get("foto"));
-        bitacora.unshift({
-            id: crypto.randomUUID(),
-            planId: plan.id,
-            titulo: plan.titulo,
-            categoria: plan.categoria,
+        fotoPath = await subirFoto(datos.get("foto"), plan.id);
+        const { data, error } = await db.from("recuerdos").insert({
+            plan_id: plan.id,
             fecha: datos.get("fecha"),
             nota: datos.get("nota").trim(),
-            foto,
-        });
-        plan.completado = true;
-        guardarDatos();
+            foto_path: fotoPath,
+        }).select("id").single();
+        if (error) throw error;
+        recuerdoId = data.id;
+        const { error: completarError } = await db.from("planes").update({ completado: true }).eq("id", plan.id);
+        if (completarError) throw completarError;
         planCompletandoId = null;
-        cerrarModal(modalCompletar);
         formularioCompletar.reset();
-        renderPendientes();
-        renderBitacora();
+        cerrarModal(modalCompletar);
+        await cargarDatos();
     } catch (error) {
-        window.alert(error.message || "No se pudo guardar el recuerdo.");
+        if (recuerdoId) await db.from("recuerdos").delete().eq("id", recuerdoId);
+        if (fotoPath) await borrarFotos([fotoPath]);
+        mostrarError(error, "No se pudo guardar el recuerdo");
     } finally {
-        botonGuardar.disabled = false;
+        boton.disabled = false;
     }
 });
 
@@ -317,36 +347,39 @@ formularioRecuerdo.addEventListener("submit", async (evento) => {
     evento.preventDefault();
     const recuerdo = bitacora.find((item) => item.id === recuerdoEditandoId);
     if (!recuerdo) return;
-    const botonGuardar = formularioRecuerdo.querySelector('[type="submit"]');
-    botonGuardar.disabled = true;
+    const boton = formularioRecuerdo.querySelector('[type="submit"]');
+    boton.disabled = true;
+    let nuevaRuta = null;
     try {
         const datos = new FormData(formularioRecuerdo);
         const archivo = datos.get("foto");
-        recuerdo.fecha = datos.get("fecha");
-        recuerdo.nota = datos.get("nota").trim();
-        if (archivo.size > 0) recuerdo.foto = await comprimirImagen(archivo);
-        guardarDatos();
+        if (archivo?.size > 0) nuevaRuta = await subirFoto(archivo, recuerdo.plan_id || recuerdo.id);
+        const cambios = { fecha: datos.get("fecha"), nota: datos.get("nota").trim() };
+        if (nuevaRuta) cambios.foto_path = nuevaRuta;
+        const { error } = await db.from("recuerdos").update(cambios).eq("id", recuerdo.id);
+        if (error) throw error;
+        if (nuevaRuta && recuerdo.foto_path) await borrarFotos([recuerdo.foto_path]);
         recuerdoEditandoId = null;
         cerrarModal(modalRecuerdo);
-        renderBitacora();
+        await cargarDatos();
     } catch (error) {
-        window.alert(error.message || "No se pudo actualizar el recuerdo.");
+        if (nuevaRuta) await borrarFotos([nuevaRuta]);
+        mostrarError(error, "No se pudo actualizar el recuerdo");
     } finally {
-        botonGuardar.disabled = false;
+        boton.disabled = false;
     }
 });
 
 function renderBitacora() {
     const contenedor = document.getElementById("lista-bitacora");
     contenedor.replaceChildren();
-    const ordenados = [...bitacora].sort((a, b) => b.fecha.localeCompare(a.fecha));
-    if (ordenados.length === 0) {
+    if (bitacora.length === 0) {
         const vacio = document.createElement("p");
         vacio.textContent = "Todavía no hay recuerdos. Completa un plan para empezar tu bitácora.";
         contenedor.append(vacio);
         return;
     }
-    ordenados.forEach((recuerdo) => {
+    bitacora.forEach((recuerdo) => {
         const tarjeta = document.createElement("article");
         tarjeta.className = "recuerdo-card";
         const cabecera = document.createElement("div");
@@ -355,22 +388,20 @@ function renderBitacora() {
         titulo.textContent = recuerdo.titulo;
         const fecha = document.createElement("time");
         fecha.dateTime = recuerdo.fecha;
-        fecha.textContent = new Date(`${recuerdo.fecha}T12:00:00`).toLocaleDateString("es", {
-            year: "numeric", month: "long", day: "numeric",
-        });
+        fecha.textContent = new Date(`${recuerdo.fecha}T12:00:00`).toLocaleDateString("es", { year: "numeric", month: "long", day: "numeric" });
         cabecera.append(titulo, fecha);
         tarjeta.append(cabecera);
-        if (recuerdo.foto) {
+        if (recuerdo.foto_url) {
             const botonFoto = document.createElement("button");
             botonFoto.type = "button";
             botonFoto.className = "foto-recuerdo";
             botonFoto.setAttribute("aria-label", `Ampliar foto de ${recuerdo.titulo}`);
             const imagen = document.createElement("img");
-            imagen.src = recuerdo.foto;
+            imagen.src = recuerdo.foto_url;
             imagen.alt = `Recuerdo de ${recuerdo.titulo}`;
             botonFoto.append(imagen);
             botonFoto.addEventListener("click", () => {
-                document.getElementById("foto-ampliada").src = recuerdo.foto;
+                document.getElementById("foto-ampliada").src = recuerdo.foto_url;
                 document.getElementById("foto-ampliada").alt = `Foto de ${recuerdo.titulo}`;
                 modalFoto.classList.remove("hidden");
             });
@@ -403,4 +434,14 @@ modalFoto.addEventListener("click", (evento) => {
     if (evento.target === modalFoto) cerrarModal(modalFoto);
 });
 
-renderBitacora();
+window.addEventListener("focus", () => {
+    if (usuario) cargarDatos().catch((error) => mostrarError(error, "No se pudieron actualizar los datos"));
+});
+
+db.auth.getSession().then(({ data, error }) => {
+    if (error) {
+        setEstadoLogin(error.message);
+        return;
+    }
+    if (data.session) iniciarAplicacion(data.session);
+});
